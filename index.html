@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>Reload Esports Bar | Игровой бар в Праге</title>
+  <!-- Google Fonts + Font Awesome -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #010101;
+      color: #f0f0f8;
+      overflow-x: hidden;
+    }
+
+    /* ---------- MEGA EPIC INTRO ANIMATION (кибер-глитч + молнии) ---------- */
+    .intro-loader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at center, #0a0a1a, #000000);
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      transition: opacity 1.2s cubic-bezier(0.23, 1, 0.32, 1), visibility 0s 1.2s;
+      pointer-events: none;
+      backdrop-filter: blur(3px);
+    }
+
+    .intro-loader.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .glitch-container {
+      text-align: center;
+    }
+
+    .glitch-text {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(3rem, 10vw, 6rem);
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #f5f5ff;
+      text-shadow: 0.05em 0 0 rgba(255,0,100,0.7), -0.05em -0.025em 0 rgba(0,255,255,0.7);
+      animation: glitch-shake 0.3s infinite alternate, glitch-flick 2s infinite;
+      letter-spacing: 6px;
+    }
+
+    @keyframes glitch-shake {
+      0% { transform: translate(0); }
+      20% { transform: translate(-1px, 1px); }
+      40% { transform: translate(-1px, -1px); }
+      60% { transform: translate(1px, 1px); }
+      80% { transform: translate(1px, -1px); }
+      100% { transform: translate(0); }
+    }
+
+    @keyframes glitch-flick {
+      0%, 100% { opacity: 1; text-shadow: 0.05em 0 0 #ff00c1, -0.05em -0.025em 0 #00fff9; }
+      25% { text-shadow: -0.05em 0 0 #ff00c1, 0.025em 0.05em 0 cyan; }
+      50% { text-shadow: 0.05em -0.025em 0 #ff00c1, -0.05em 0.025em 0 #00fff9; }
+      75% { opacity: 0.9; text-shadow: none; }
+    }
+
+    .glitch-sub {
+      font-size: 1rem;
+      letter-spacing: 4px;
+      color: #aaffdd;
+      text-transform: uppercase;
+      font-weight: 300;
+      margin-top: 1rem;
+      opacity: 0;
+      animation: fadeInUp 0.7s 0.5s forwards;
+      font-family: 'Orbitron', monospace;
+    }
+
+    .pulse-line {
+      width: 100px;
+      height: 2px;
+      background: linear-gradient(90deg, #00f2fe, #4facfe, #00f2fe);
+      margin-top: 1.5rem;
+      border-radius: 2px;
+      opacity: 0;
+      animation: expandGlow 0.8s 0.9s forwards, pulseOpacity 1.5s infinite;
+    }
+
+    @keyframes expandGlow {
+      0% { width: 0; opacity: 0; box-shadow: 0 0 0px cyan; }
+      100% { width: 120px; opacity: 1; box-shadow: 0 0 12px cyan; }
+    }
+
+    @keyframes fadeInUp {
+      0% { opacity: 0; transform: translateY(20px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* основной контент, изначально скрыт */
+    .main-content {
+      opacity: 0;
+      transition: opacity 0.9s ease;
+    }
+
+    .main-content.visible {
+      opacity: 1;
+    }
+
+    /* стили навигации (кибер-стекло) */
+    .glass-nav {
+      background: rgba(5, 7, 15, 0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(0, 255, 255, 0.25);
+      padding: 0.8rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .nav-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+    }
+
+    .logo {
+      font-family: 'Orbitron', monospace;
+      font-size: 1.6rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #00f2fe, #4facfe);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: -0.5px;
+    }
+
+    .lang-switcher {
+      display: flex;
+      gap: 0.5rem;
+      background: rgba(0, 255, 255, 0.1);
+      padding: 0.3rem 1rem;
+      border-radius: 60px;
+      backdrop-filter: blur(4px);
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: #ccddee;
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+      padding: 0.3rem 0.8rem;
+      border-radius: 40px;
+      transition: 0.2s;
+      font-family: 'Inter', monospace;
+    }
+
+    .lang-btn.active {
+      background: #00f2fe;
+      color: #010101;
+      box-shadow: 0 0 10px #00f2fe;
+      font-weight: bold;
+    }
+
+    .lang-btn:hover:not(.active) {
+      color: #00f2fe;
+      background: rgba(0,242,254,0.2);
+    }
+
+    section {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 5rem 2rem;
+    }
+
+    .hero {
+      min-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      background: radial-gradient(ellipse at 30% 40%, #0d1520, #020408);
+      border-radius: 0 0 48px 48px;
+      margin-bottom: 1rem;
+    }
+
+    .hero h1 {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(2.5rem, 9vw, 5rem);
+      font-weight: 800;
+      background: linear-gradient(to right, #b5fffc, #4facfe);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      max-width: 650px;
+      color: #bbd4ff;
+      margin: 1.2rem 0;
+    }
+
+    .cta-btn {
+      background: linear-gradient(95deg, #00c6fb, #005bea);
+      border: none;
+      padding: 0.9rem 2.2rem;
+      border-radius: 40px;
+      font-weight: bold;
+      font-size: 1rem;
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 0 12px rgba(0,198,251,0.6);
+    }
+
+    .cta-btn:hover {
+      transform: scale(1.02);
+      box-shadow: 0 0 22px #00c6fb;
+    }
+
+    /* сетки */
+    .grid-2, .grid-3, .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    .card {
+      background: rgba(12, 18, 30, 0.7);
+      backdrop-filter: blur(8px);
+      border-radius: 28px;
+      padding: 2rem 1.5rem;
+      border: 1px solid rgba(0, 242, 254, 0.3);
+      transition: all 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+      border-color: #00f2fe;
+      box-shadow: 0 12px 30px rgba(0,242,254,0.2);
+    }
+
+    .card i {
+      font-size: 2.6rem;
+      color: #00f2fe;
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      font-size: 2.2rem;
+      font-weight: 700;
+      margin-bottom: 2rem;
+      border-left: 5px solid #00f2fe;
+      padding-left: 1.2rem;
+    }
+
+    .map-container {
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 20px 35px -10px black;
+      border: 1px solid cyan;
+      margin: 1rem 0;
+    }
+
+    iframe {
+      width: 100%;
+      height: 400px;
+      border: 0;
+      display: block;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      border-top: 1px solid rgba(0,242,254,0.3);
+      background: #03060c;
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 720px) {
+      section {
+        padding: 3rem 1.2rem;
+      }
+      .glass-nav {
+        padding: 0.8rem 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- MEGA КРУТАЯ АНИМАЦИЯ ПРИ ОТКРЫТИИ — КИБЕРПАНК ГЛИТЧ -->
+<div class="intro-loader" id="introLoader">
+  <div class="glitch-container">
+    <div class="glitch-text">RELOAD</div>
+    <div class="glitch-sub">ESports Bar • Прага</div>
+    <div class="pulse-line"></div>
+  </div>
+</div>
+
+<div class="main-content" id="mainContent">
+  <nav class="glass-nav">
+    <div class="nav-container">
+      <div class="logo">🎮 RELOAD | ESPORTS</div>
+      <div class="lang-switcher">
+        <button class="lang-btn active" data-lang="cs">Čeština</button>
+        <button class="lang-btn" data-lang="en">English</button>
+        <button class="lang-btn" data-lang="de">Deutsch</button>
+        <button class="lang-btn" data-lang="ru">Русский</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero секция / интро -->
+  <section class="hero">
+    <h1 class="hero-title" data-i18n="hero_title">Reload Esports Bar</h1>
+    <p class="hero-desc" data-i18n="hero_desc">Играй. Смотри. Побеждай. Культовое место киберспорта и геймеров в Праге</p>
+    <button class="cta-btn" onclick="document.getElementById('map-anchor').scrollIntoView({behavior: 'smooth'})" data-i18n="cta_btn">🔥 Открыть карту & заскочить</button>
+  </section>
+
+  <!-- Преимущества (карточки) -->
+  <section>
+    <h2 class="section-title" data-i18n="advantages_title">Почему Reload — твой хаб</h2>
+    <div class="grid-2">
+      <div class="card"><i class="fas fa-tv"></i><h3 data-i18n="adv1_title">Про-сцены & стриминг</h3><p data-i18n="adv1_desc">20+ мониторов 144Гц, трансляции LEC, IEM и мировых турниров.</p></div>
+      <div class="card"><i class="fas fa-gamepad"></i><h3 data-i18n="adv2_title">Ultra-rigs</h3><p data-i18n="adv2_desc">Игровые ПК с RTX 4080, PlayStation 5, VR-зона.</p></div>
+      <div class="card"><i class="fas fa-beer"></i><h3 data-i18n="adv3_title">Кибербар</h3><p data-i18n="adv3_desc">Крафтовое пиво, энергетики и геймер-коктейли.</p></div>
+      <div class="card"><i class="fas fa-users"></i><h3 data-i18n="adv4_title">LGBTQ+ friendly</h3><p data-i18n="adv4_desc">Открытая, инклюзивная атмосфера для всех геймеров.</p></div>
+    </div>
+  </section>
+
+  <!-- Услуги / Сервисы -->
+  <section>
+    <h2 class="section-title" data-i18n="services_title">Кибер-услуги</h2>
+    <div class="grid-3">
+      <div class="card"><i class="fas fa-calendar-check"></i><h3 data-i18n="serv1_title">Турниры и ивенты</h3><p data-i18n="serv1_desc">Еженедельные локальные турниры по LoL, CS2, Valorant, FIFA.</p></div>
+      <div class="card"><i class="fas fa-chalkboard"></i><h3 data-i18n="serv2_title">Аренда комнат для команд</h3><p data-i18n="serv2_desc">VIP-комнаты с тактическими досками и стрим-оборудованием.</p></div>
+      <div class="card"><i class="fas fa-vr-cardboard"></i><h3 data-i18n="serv3_title">VR-арена</h3><p data-i18n="serv3_desc">Беспроводной VR, Beat Saber и многое другое.</p></div>
+    </div>
+  </section>
+
+  <!-- Ассортимент (Меню бара / кибер-снэки) -->
+  <section>
+    <h2 class="section-title" data-i18n="menu_title">Ассортимент / Menu</h2>
+    <div class="menu-grid grid-2">
+      <div class="card"><i class="fas fa-hamburger"></i><h3 data-i18n="food1">Геймер-бургер</h3><p data-i18n="food1_desc">Двойная котлета, бекон, сыр чеддер, соус «кибер».</p><span style="color: #00f2fe;">290 Kč</span></div>
+      <div class="card"><i class="fas fa-fries"></i><h3 data-i18n="food2">Наггетсы «Headshot»</h3><p data-i18n="food2_desc">Хрустящие куриные наггетсы с сырным соусом.</p><span style="color:#00f2fe;">190 Kč</span></div>
+      <div class="card"><i class="fas fa-mug-hot"></i><h3 data-i18n="food3">Energy Frappe</h3><p data-i18n="food3_desc">Кофе с колой и сиропом Red Bull — читерский заряд.</p><span style="color:#00f2fe;">140 Kč</span></div>
+      <div class="card"><i class="fas fa-cocktail"></i><h3 data-i18n="food4">Синт-коктейль «Reload»</h3><p data-i18n="food4_desc">Голубая матча, тоник, лайм — эффект перезагрузки.</p><span style="color:#00f2fe;">180 Kč</span></div>
+    </div>
+  </section>
+
+  <!-- ГООГЛ КАРТА (точные координаты из ссылки + встроенная карта) -->
+  <section id="map-anchor">
+    <h2 class="section-title" data-i18n="map_title">КИБЕР-ЛОКАЦИЯ</h2>
+    <div class="map-container">
+      <!-- Google Maps Embed с координатами 50.0768816,14.4074424, название Reload Esports Bar -->
+      <iframe 
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2560.330743642735!2d14.40526751518127!3d50.0768815794247!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x470b95aed59232c5%3A0xe8a18726d79f32ac!2sReload%20Esports%20Bar!5e0!3m2!1sen!2scz!4v1716659999999!5m2!1sen!2scz" 
+        allowfullscreen="" 
+        loading="lazy" 
+        referrerpolicy="no-referrer-when-downgrade">
+      </iframe>
+    </div>
+    <p style="margin-top: 1rem; text-align:center; " data-i18n="info_closed"><i class="fas fa-info-circle"></i> Временно закрыто? Проверьте актуальные часы в соцсетях. Но карта точная — ждём релоада! 🚀</p>
+    <p style="font-size:0.9rem; text-align:center;">📍 Na Zátorce 10, 160 00 Praha 6-Bubeneč, Чехия (рядом с метро Hradčanská)</p>
+  </section>
+
+  <footer>
+    <p>© 2025 Reload Esports Bar — комьюнити, киберспорт, драйв. <span data-i18n="footer_quote">Level up your night!</span></p>
+    <p><i class="fab fa-discord"></i> <i class="fab fa-twitch"></i> <i class="fab fa-instagram"></i>  @reloadesportsprague</p>
+  </footer>
+</div>
+
+<script>
+  // МУЛЬТИЯЗЫЧНОСТЬ: чешский основной, английский, немецкий, русский (на основе реальных данных с карты + уникальный контент)
+  const translations = {
+    cs: {
+      hero_title: "Reload Esports Bar",
+      hero_desc: "Hraj. Sleduj. Vyhraj. Mekka e-sportu a herní kultury v Praze.",
+      cta_btn: "🔥 Otevřít mapu & dorazit",
+      advantages_title: "Proč Reload?",
+      adv1_title: "Pro-scény & streamy",
+      adv1_desc: "20+ 144Hz monitorů, přenosy LEC, IEM a světových turnajů.",
+      adv2_title: "Ultra herny",
+      adv2_desc: "PC s RTX 4080, PlayStation 5, VR zóna.",
+      adv3_title: "Kyberbar",
+      adv3_desc: "Řemeslné pivo, energy drinky a gamer drinky.",
+      adv4_title: "LGBTQ+ friendly",
+      adv4_desc: "Otevřená, inkluzivní atmosféra pro všechny hráče.",
+      services_title: "Naše služby",
+      serv1_title: "Turnaje a eventy",
+      serv1_desc: "Týdenní lokální turnaje v LoL, CS2, Valorant, FIFA.",
+      serv2_title: "Pronájem týmových místností",
+      serv2_desc: "VIP místnosti s taktickými tabulemi a streaming gear.",
+      serv3_title: "VR aréna",
+      serv3_desc: "Bezdrátové VR, Beat Saber a další.",
+      menu_title: "Menu / Bary",
+      food1: "Gamer burger",
+      food1_desc: "Dvojitá placka, slanina, sýr cheddar, kyber omáčka.",
+      food2: "Křupavé nugety Headshot",
+      food2_desc: "Křupavé kuřecí nugety se sýrovou omáčkou.",
+      food3: "Energy Frappe",
+      food3_desc: "Káva s kolou a Red Bullem - cheat kód.",
+      food4: "Cocktail 'Reload'",
+      food4_desc: "Modrá matcha, tonic, limetka - efekt restartu.",
+      map_title: "KYBER LOKACE",
+      info_closed: "Dočasně zavřeno? Zkontrolujte aktuální otevírací dobu na sítích, ale mapa je přesná!",
+      footer_quote: "Zvyš úroveň své noci!"
+    },
+    en: {
+      hero_title: "Reload Esports Bar",
+      hero_desc: "Play. Watch. Conquer. The ultimate gaming & esports hub in Prague.",
+      cta_btn: "🔥 Open map & drop in",
+      advantages_title: "Why Reload?",
+      adv1_title: "Pro scenes & streams",
+      adv1_desc: "20+ 144Hz monitors, live LEC, IEM, world tournaments.",
+      adv2_title: "Ultra Rigs",
+      adv2_desc: "RTX 4080 PCs, PS5, VR zone.",
+      adv3_title: "Cyberbar",
+      adv3_desc: "Craft beer, energy drinks & gaming cocktails.",
+      adv4_title: "LGBTQ+ friendly",
+      adv4_desc: "Open, inclusive atmosphere for all gamers.",
+      services_title: "Services",
+      serv1_title: "Tournaments & events",
+      serv1_desc: "Weekly local LoL, CS2, Valorant, FIFA tournaments.",
+      serv2_title: "Team room rental",
+      serv2_desc: "VIP rooms with tactical boards and streaming gear.",
+      serv3_title: "VR arena",
+      serv3_desc: "Wireless VR, Beat Saber & more.",
+      menu_title: "Menu / Bar",
+      food1: "Gamer Burger",
+      food1_desc: "Double patty, bacon, cheddar cheese, cyber sauce.",
+      food2: "Headshot Nuggets",
+      food2_desc: "Crispy chicken nuggets with cheese dip.",
+      food3: "Energy Frappe",
+      food3_desc: "Coffee with cola & Red Bull syrup - cheat charged.",
+      food4: "'Reload' Cocktail",
+      food4_desc: "Blue matcha, tonic, lime — reset effect.",
+      map_title: "CYBER LOCATION",
+      info_closed: "Temporarily closed? Check latest hours on social media, but map is precise.",
+      footer_quote: "Level up your night!"
+    },
+    de: {
+      hero_title: "Reload Esports Bar",
+      hero_desc: "Spielen. Zuschauen. Gewinnen. Der ultimative E-Sports-Treff in Prag.",
+      cta_btn: "🔥 Karte ansehen & vorbeikommen",
+      advantages_title: "Warum Reload?",
+      adv1_title: "Pro-Szenen & Streams",
+      adv1_desc: "20+ 144Hz Monitore, Übertragungen von LEC, IEM und Turnieren.",
+      adv2_title: "Ultra Gaming-PCs",
+      adv2_desc: "RTX 4080 PCs, PlayStation 5, VR-Zone.",
+      adv3_title: "Cyberbar",
+      adv3_desc: "Craft-Bier, Energy Drinks & Gamer-Cocktails.",
+      adv4_title: "LGBTQ+ freundlich",
+      adv4_desc: "Offene, inklusive Atmosphäre für alle Gamer.",
+      services_title: "Unsere Dienstleistungen",
+      serv1_title: "Turniere & Events",
+      serv1_desc: "Wöchentliche LoL-, CS2-, Valorant-, FIFA-Turniere.",
+      serv2_title: "Teamraum mieten",
+      serv2_desc: "VIP-Räume mit Taktiktafeln & Streaming-Equipment.",
+      serv3_title: "VR-Arena",
+      serv3_desc: "Kabelloses VR, Beat Saber und mehr.",
+      menu_title: "Speisen & Getränke",
+      food1: "Gamer-Burger",
+      food1_desc: "Doppeltes Patty, Bacon, Cheddar, Cyber-Sauce.",
+      food2: "Headshot-Nuggets",
+      food2_desc: "Knusprige Hähnchen-Nuggets mit Käsesauce.",
+      food3: "Energy Frappe",
+      food3_desc: "Kaffee mit Cola und Red Bull - Cheat-Energie.",
+      food4: "Reload Cocktail",
+      food4_desc: "Blaue Matcha, Tonic, Limette - Reset-Effekt.",
+      map_title: "CYBER-STANDORT",
+      info_closed: "Vorübergehend geschlossen? Aktuelle Öffnungszeiten in sozialen Medien checken – Karte stimmt.",
+      footer_quote: "Level up deine Nacht!"
+    },
+    ru: {
+      hero_title: "Reload Esports Bar",
+      hero_desc: "Играй. Смотри. Побеждай. Главное место киберспорта и геймеров в Праге.",
+      cta_btn: "🔥 Открыть карту и ворваться",
+      advantages_title: "Почему Reload — твой хаб",
+      adv1_title: "Про-сцены & стриминг",
+      adv1_desc: "20+ мониторов 144Гц, трансляции LEC, IEM и мировых турниров.",
+      adv2_title: "Ultra-rigs",
+      adv2_desc: "Игровые ПК с RTX 4080, PlayStation 5, VR-зона.",
+      adv3_title: "Кибербар",
+      adv3_desc: "Крафтовое пиво, энергетики и геймер-коктейли.",
+      adv4_title: "LGBTQ+ friendly",
+      adv4_desc: "Открытая, инклюзивная атмосфера для всех геймеров.",
+      services_title: "Кибер-услуги",
+      serv1_title: "Турниры и ивенты",
+      serv1_desc: "Еженедельные локальные турниры по LoL, CS2, Valorant, FIFA.",
+      serv2_title: "Аренда комнат для команд",
+      serv2_desc: "VIP-комнаты с тактическими досками и стрим-оборудованием.",
+      serv3_title: "VR-арена",
+      serv3_desc: "Беспроводной VR, Beat Saber и многое другое.",
+      menu_title: "Ассортимент / Меню",
+      food1: "Геймер-бургер",
+      food1_desc: "Двойная котлета, бекон, сыр чеддер, соус «кибер».",
+      food2: "Наггетсы «Headshot»",
+      food2_desc: "Хрустящие куриные наггетсы с сырным соусом.",
+      food3: "Energy Frappe",
+      food3_desc: "Кофе с колой и сиропом Red Bull — читерский заряд.",
+      food4: "Коктейль «Reload»",
+      food4_desc: "Голубая матча, тоник, лайм — эффект перезагрузки.",
+      map_title: "КИБЕР-ЛОКАЦИЯ",
+      info_closed: "Временно закрыто? Проверьте актуальные часы в соцсетях, но карта точная — ждём релоада!",
+      footer_quote: "Level up вашей ночи!"
+    }
+  };
+
+  let currentLang = 'cs';
+
+  function setLanguage(lang) {
+    if (!translations[lang]) return;
+    currentLang = lang;
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (translations[lang][key]) {
+        if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+          el.placeholder = translations[lang][key];
+        } else {
+          el.innerText = translations[lang][key];
+        }
+      }
+    });
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      if (btn.getAttribute('data-lang') === lang) btn.classList.add('active');
+      else btn.classList.remove('active');
+    });
+  }
+
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.addEventListener('click', () => setLanguage(btn.getAttribute('data-lang')));
+  });
+
+  setLanguage('cs');
+
+  // Уникальная анимация: выключаем интро через 1.8 сек с сохранением фона остаётся (задний фон сайта)
+  window.addEventListener('load', () => {
+    const loader = document.getElementById('introLoader');
+    const main = document.getElementById('mainContent');
+    setTimeout(() => {
+      if (loader) {
+        loader.classList.add('hidden');
+        main.classList.add('visible');
+      }
+    }, 1800);
+    setTimeout(() => {
+      if (loader && !loader.classList.contains('hidden')) {
+        loader.classList.add('hidden');
+        main.classList.add('visible');
+      }
+    }, 2800);
+  });
+</script>
+</body>
+</html>
